@@ -16,7 +16,9 @@ fi
 # build the libpng library
 cd "$TARGET/repo"
 
-CONFIGURE_FLAGS=""
+# no-asm: OpenSSL >= 3.6 ships preprocessed x86_64 .S files (sm3, sm4) which
+# cannot be built with the canary.h "-include" flag.
+CONFIGURE_FLAGS="no-asm"
 if [[ $CFLAGS = *sanitize=memory* ]]; then
   CONFIGURE_FLAGS="no-asm"
 fi
@@ -27,8 +29,8 @@ export LDFLAGS="$LDFLAGS $LIB_FUZZING_ENGINE"
 
 ./config --debug enable-fuzz-libfuzzer enable-fuzz-afl disable-tests -DPEDANTIC \
     -DFUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION no-shared no-module \
-    enable-tls1_3 enable-rc5 enable-md2 enable-ec_nistp_64_gcc_128 enable-ssl3 \
-    enable-ssl3-method enable-nextprotoneg enable-weak-ssl-ciphers \
+    enable-tls1_3 enable-rc5 enable-md2 enable-ec_nistp_64_gcc_128 \
+    enable-nextprotoneg enable-weak-ssl-ciphers \
     $CFLAGS -fno-sanitize=alignment $CONFIGURE_FLAGS
 
 make -j${MAX_JOBS:-$(nproc)} clean

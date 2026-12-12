@@ -2,21 +2,28 @@ diff --git a/pngrutil.c b/pngrutil.c
 index d5fa08c..b98d69b 100644
 --- a/pngrutil.c
 +++ b/pngrutil.c
-@@ -984,8 +984,14 @@ png_handle_PLTE(png_structrp png_ptr, png_inforp info_ptr, png_uint_32 length)
-    else
-       max_palette_length = PNG_MAX_PALETTE_LENGTH;
- 
+@@ -1030,13 +1030,21 @@ png_handle_PLTE(png_structrp png_ptr, png_inforp info_ptr, png_uint_32 length)
+       /* The cast is safe because 'length' is less than
+        * 3*PNG_MAX_PALETTE_LENGTH
+        */
 +#ifdef MAGMA_ENABLE_FIXES
-    if (num > max_palette_length)
-       num = max_palette_length;
+       const unsigned num = (length > 3U*max_palette_length) ?
+          max_palette_length : (unsigned)length / 3U;
++#else
++      const unsigned num = (unsigned)length / 3U;
++#endif
+ 
+       unsigned i, j;
+       png_byte buf[3*PNG_MAX_PALETTE_LENGTH];
+       png_color palette[PNG_MAX_PALETTE_LENGTH];
+ 
++#ifdef MAGMA_ENABLE_CANARIES
++      MAGMA_LOG("%MAGMA_BUG%", num > max_palette_length);
 +#endif
 +
-+#ifdef MAGMA_ENABLE_CANARIES
-+   MAGMA_LOG("%MAGMA_BUG%", num > max_palette_length);
-+#endif
- 
- #ifdef PNG_POINTER_INDEXING_SUPPORTED
-    for (i = 0, pal_ptr = palette; i < num; i++, pal_ptr++)
+       /* Read the chunk into the buffer then read to the end of the chunk. */
+       png_crc_read(png_ptr, buf, num*3U);
+       png_crc_finish_critical(png_ptr, length - 3U*num,
 diff --git a/pngset.c b/pngset.c
 index ec75dbe..baf54e6 100644
 --- a/pngset.c

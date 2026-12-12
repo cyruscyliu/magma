@@ -1,3 +1,5 @@
-# 2021 baseline: the commit targets/php/fetch.sh builds. update-target re-pins it.
 php_PIONEER="https://github.com/php/php-src.git"
-php_PIONEER_STABLE_COMMIT="bc39abe8c3c492e29bc5d60ca58442040bbf063b"
+php_PIONEER_STABLE_COMMIT="e49be5f8e2903dbefa262847f1494c8e4c86004e"
+php_LEGACY_2026="https://github.com/php/php-src.git"
+php_LEGACY_2026_TAG="php-8.4.17"
+php_LEGACY_2026_STABLE_COMMIT="e49be5f8e2903dbefa262847f1494c8e4c86004e"

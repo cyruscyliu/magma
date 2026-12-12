@@ -1,17 +1,18 @@
-diff --git a/src/build.c b/src/build.c
-index 73e4cea7c..593b31617 100644
 --- a/src/build.c
 +++ b/src/build.c
-@@ -2236,10 +2236,15 @@ void sqlite3EndTable(
+@@ -2663,10 +2663,17 @@ void sqlite3EndTable(
    ** table itself.  So mark it read-only.
    */
    if( db->init.busy ){
+-    if( pSelect || (!IsOrdinaryTable(p) && db->init.newTnum) ){
++    if(
 +#ifdef MAGMA_ENABLE_FIXES
-     if( pSelect ){
++        pSelect ||
++#endif
++        (!IsOrdinaryTable(p) && db->init.newTnum) ){
        sqlite3ErrorMsg(pParse, "");
        return;
      }
-+#endif
 +#ifdef MAGMA_ENABLE_CANARIES
 +    MAGMA_LOG("%MAGMA_BUG%", pSelect != 0);
 +#endif

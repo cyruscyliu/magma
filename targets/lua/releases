@@ -1,3 +1,5 @@
-# 2021 baseline: the commit targets/lua/fetch.sh builds. update-target re-pins it.
 lua_PIONEER="https://github.com/lua/lua.git"
-lua_PIONEER_STABLE_COMMIT="dbdc74dc5502c2e05e1c1e2ac894943f418c8431"
+lua_PIONEER_STABLE_COMMIT="962f444a755882ecfc24ca7e96ffe193d64ed12d"
+lua_LEGACY_2026="https://github.com/lua/lua.git"
+lua_LEGACY_2026_TAG="v5.5.1"
+lua_LEGACY_2026_STABLE_COMMIT="962f444a755882ecfc24ca7e96ffe193d64ed12d"

@@ -1,3 +1,5 @@
-# 2021 baseline: the commit targets/openssl/fetch.sh builds. update-target re-pins it.
 openssl_PIONEER="https://github.com/openssl/openssl.git"
-openssl_PIONEER_STABLE_COMMIT="3bd5319b5d0df9ecf05c8baba2c401ad8e3ba130"
+openssl_PIONEER_STABLE_COMMIT="61c876198d6f48f146098c5b50ce110ff2b10e7e"
+openssl_LEGACY_2026="https://github.com/openssl/openssl.git"
+openssl_LEGACY_2026_TAG="openssl-3.6.1"
+openssl_LEGACY_2026_STABLE_COMMIT="61c876198d6f48f146098c5b50ce110ff2b10e7e"

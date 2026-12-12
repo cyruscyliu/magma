@@ -1,3 +1,5 @@
-# 2021 baseline: the commit targets/libxml2/fetch.sh builds. update-target re-pins it.
 libxml2_PIONEER="https://gitlab.gnome.org/GNOME/libxml2.git"
-libxml2_PIONEER_STABLE_COMMIT="ec6e3efb06d7b15cf5a2328fabd3845acea4c815"
+libxml2_PIONEER_STABLE_COMMIT="eae9291aa73907694dd3a4274d306e31217e746e"
+libxml2_LEGACY_2026="https://gitlab.gnome.org/GNOME/libxml2.git"
+libxml2_LEGACY_2026_TAG="v2.15.2"
+libxml2_LEGACY_2026_STABLE_COMMIT="eae9291aa73907694dd3a4274d306e31217e746e"

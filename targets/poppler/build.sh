@@ -20,7 +20,7 @@ mkdir -p "$WORK/lib" "$WORK/include"
 
 pushd "$TARGET/freetype2"
 ./autogen.sh
-./configure --prefix="$WORK" --disable-shared PKG_CONFIG_PATH="$WORK/lib/pkgconfig"
+./configure --prefix="$WORK" --disable-shared --with-bzip2=no --with-brotli=no PKG_CONFIG_PATH="$WORK/lib/pkgconfig"
 make -j${MAX_JOBS:-$(nproc)} clean
 make -j${MAX_JOBS:-$(nproc)}
 make install
@@ -47,13 +47,15 @@ cmake "$TARGET/repo" \
   -DENABLE_SPLASH=ON \
   -DENABLE_UTILS=ON \
   -DWITH_Cairo=ON \
-  -DENABLE_CMS=none \
+  -DENABLE_LCMS=OFF \
   -DENABLE_LIBCURL=OFF \
   -DENABLE_GLIB=OFF \
   -DENABLE_GOBJECT_INTROSPECTION=OFF \
   -DENABLE_QT5=OFF \
   -DENABLE_LIBCURL=OFF \
-  -DWITH_NSS3=OFF \
+  -DENABLE_NSS3=OFF \
+  -DENABLE_GPGME=OFF \
+  -DENABLE_QT6=OFF \
   -DFREETYPE_INCLUDE_DIRS="$WORK/include/freetype2" \
   -DFREETYPE_LIBRARY="$WORK/lib/libfreetype.a" \
   -DICONV_LIBRARIES="/usr/lib/x86_64-linux-gnu/libc.so" \

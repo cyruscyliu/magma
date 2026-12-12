@@ -23,7 +23,12 @@ make -j${MAX_JOBS:-$(nproc)} libpng16.la
 cp .libs/libpng16.a "$OUT/"
 
 # build libpng_read_fuzzer.
+# The upstream harness includes nalloc.h, an allocation/IO fault injector that
+# interposes libc (malloc, read, write, recv, send) and does not link against
+# recent glibc (__send). Magma needs deterministic behaviour, so compile it out:
+# pre-define its include guard and stub the three entry points the harness uses.
 $CXX $CXXFLAGS -std=c++11 -I. \
+     -DNALLOC_H_ '-Dnalloc_init(x)=' '-Dnalloc_start(x,y)=' '-Dnalloc_end()=' \
      contrib/oss-fuzz/libpng_read_fuzzer.cc \
      -o $OUT/libpng_read_fuzzer \
      $LDFLAGS .libs/libpng16.a $LIBS $LIB_FUZZING_ENGINE -lz

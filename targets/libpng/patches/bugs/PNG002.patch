@@ -49,15 +49,14 @@ diff --git a/pngerror.c b/pngerror.c
 index ec3a709..fed5cdc 100644
 --- a/pngerror.c
 +++ b/pngerror.c
-@@ -951,6 +951,10 @@ png_safe_execute(png_imagep image_in, int (*function)(png_voidp), png_voidp arg)
+@@ -824,6 +824,9 @@ png_safe_execute(png_imagep image, int (*function)(png_voidp), png_voidp arg)
+ 
+       image->opaque->error_buf = safe_jmpbuf;
        result = function(arg);
-    }
- 
 +#ifdef MAGMA_ENABLE_CANARIES
-+   MAGMA_LOG("%MAGMA_BUG%", (image->flags & PNG_IMAGE_FLAG_INVALID) != 0);
++      MAGMA_LOG("%MAGMA_BUG%", (image->flags & PNG_IMAGE_FLAG_INVALID) != 0);
 +#endif
-+
-    image->opaque->error_buf = saved_error_buf;
+       image->opaque->error_buf = saved_error_buf;
  
-    /* And do the cleanup prior to any failure return. */
+       if (result)
 

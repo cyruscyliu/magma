@@ -1,3 +1,5 @@
-# 2021 baseline: the commit targets/libpng/fetch.sh builds. update-target re-pins it.
 libpng_PIONEER="https://github.com/pnggroup/libpng.git"
-libpng_PIONEER_STABLE_COMMIT="a37d4836519517bdce6cb9d956092321eca3e73b"
+libpng_PIONEER_STABLE_COMMIT="9e4e247afbe809bac24bf70f531b23427e3f20ec"
+libpng_LEGACY_2026="https://github.com/pnggroup/libpng.git"
+libpng_LEGACY_2026_TAG="v1.6.54"
+libpng_LEGACY_2026_STABLE_COMMIT="9e4e247afbe809bac24bf70f531b23427e3f20ec"

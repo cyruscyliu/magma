@@ -10,7 +10,7 @@ index 53982b0f85..296a8767e5 100644
 +		#ifdef MAGMA_ENABLE_FIXES
  			if (sig_len < sizeof(digest)) {
  				if (error) {
- 					spprintf(error, 0, "broken signature");
+ 					*error = estrdup("broken openssl signature");
  				}
  				return FAILURE;
  			}
@@ -30,7 +30,7 @@ index 53982b0f85..296a8767e5 100644
 +		#ifdef MAGMA_ENABLE_FIXES
  			if (sig_len < sizeof(digest)) {
  				if (error) {
- 					spprintf(error, 0, "broken signature");
+ 					*error = estrdup("broken openssl signature");
  				}
  				return FAILURE;
  			}
@@ -50,7 +50,7 @@ index 53982b0f85..296a8767e5 100644
 +		#ifdef MAGMA_ENABLE_FIXES
  			if (sig_len < sizeof(digest)) {
  				if (error) {
- 					spprintf(error, 0, "broken signature");
+ 					*error = estrdup("broken signature");
  				}
  				return FAILURE;
  			}
@@ -71,7 +71,7 @@ index 53982b0f85..296a8767e5 100644
 +		#ifdef  MAGMA_ENABLE_FIXES
  			if (sig_len < sizeof(digest)) {
  				if (error) {
- 					spprintf(error, 0, "broken signature");
+ 					*error = estrdup("broken signature");
  				}
  				return FAILURE;
  			}
@@ -89,7 +89,7 @@ index e086354b11..530fd2cd2f 100644
 --- a/ext/phar/zip.c
 +++ b/ext/phar/zip.c
 @@ -425,11 +425,22 @@ foundit:
- 			php_stream_seek(fp, sizeof(phar_zip_file_header) + entry.header_offset + entry.filename_len + PHAR_GET_16(zipentry.extra_len), SEEK_SET);
+ 			php_stream_seek(fp, entry.offset, SEEK_SET);
  			sig = (char *) emalloc(entry.uncompressed_filesize);
  			read = php_stream_read(fp, sig, entry.uncompressed_filesize);
 +		#ifdef MAGMA_ENABLE_FIXES

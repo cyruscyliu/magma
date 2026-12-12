@@ -1,3 +1,5 @@
-# 2021 baseline: the git-mirror commit of the fossil check-in in fetch.sh (8c432642572c8c4b). update-target re-pins it.
 sqlite3_PIONEER="https://github.com/sqlite/sqlite"
-sqlite3_PIONEER_STABLE_COMMIT="9d41caf361ea37e7bb91c3e0635bd9dca9f06040"
+sqlite3_PIONEER_STABLE_COMMIT="6e8afa79e794f7127481a4c5839baa7d72e1b2cd"
+sqlite3_LEGACY_2026="https://github.com/sqlite/sqlite"
+sqlite3_LEGACY_2026_TAG="version-3.51.2"
+sqlite3_LEGACY_2026_STABLE_COMMIT="6e8afa79e794f7127481a4c5839baa7d72e1b2cd"

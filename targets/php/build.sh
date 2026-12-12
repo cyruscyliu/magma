@@ -18,11 +18,20 @@ export ONIG_CFLAGS="-I$PWD/oniguruma/src"
 export ONIG_LIBS="-L$PWD/oniguruma/src/.libs -l:libonig.a"
 
 # PHP's zend_function union is incompatible with the object-size sanitizer
-export EXTRA_CFLAGS="$CFLAGS -fno-sanitize=object-size"
+# opcache's zend_shared_alloc.c calls memfd_create() without including <sys/mman.h>
+export EXTRA_CFLAGS="$CFLAGS -fno-sanitize=object-size -include sys/mman.h"
 export EXTRA_CXXFLAGS="$CXXFLAGS -fno-sanitize=object-size"
 
 unset CFLAGS
 unset CXXFLAGS
+
+# build oniguruma and link statically; it must exist before PHP's ./configure,
+# otherwise every link-based configure check fails on -l:libonig.a
+pushd oniguruma
+autoreconf -vfi
+./configure --disable-shared
+make -j${MAX_JOBS:-$(nproc)}
+popd
 
 #build the php library
 ./buildconf
@@ -41,12 +50,8 @@ LIB_FUZZING_ENGINE="-Wall $LIB_FUZZING_ENGINE" ./configure \
 
 make -j${MAX_JOBS:-$(nproc)} clean
 
-# build oniguruma and link statically
-pushd oniguruma
-autoreconf -vfi
-./configure --disable-shared
-make -j${MAX_JOBS:-$(nproc)}
-popd
+# "make clean" also removes oniguruma's static library; rebuild it
+make -C oniguruma -j${MAX_JOBS:-$(nproc)}
 
 make -j${MAX_JOBS:-$(nproc)}
 

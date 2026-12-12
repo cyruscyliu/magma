@@ -1,6 +1,6 @@
 --- a/ssl/statem/statem_clnt.c
 +++ b/ssl/statem/statem_clnt.c
-@@ -3051,10 +3051,15 @@ static int tls_construct_cke_dhe(SSL *s, WPACKET *pkt)
+@@ -3239,10 +3239,15 @@ static int tls_construct_cke_dhe(SSL_CONNECTION *s, WPACKET *pkt)
      }
  
      ckey = ssl_generate_pkey(s, skey);
@@ -16,13 +16,13 @@
  
      if (ssl_derive(s, ckey, skey, 0) == 0) {
          /* SSLfatal() already called */
-@@ -3109,10 +3113,15 @@ static int tls_construct_cke_ecdhe(SSL *s, WPACKET *pkt)
+@@ -3300,10 +3305,15 @@ static int tls_construct_cke_ecdhe(SSL_CONNECTION *s, WPACKET *pkt)
      }
  
      ckey = ssl_generate_pkey(s, skey);
 +#ifdef MAGMA_ENABLE_FIXES
      if (ckey == NULL) {
-         SSLfatal(s, SSL_AD_INTERNAL_ERROR, ERR_R_MALLOC_FAILURE);
+         SSLfatal(s, SSL_AD_INTERNAL_ERROR, ERR_R_SSL_LIB);
          goto err;
      }
 +#endif

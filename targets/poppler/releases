@@ -1,3 +1,5 @@
-# 2021 baseline: the commit targets/poppler/fetch.sh builds. update-target re-pins it.
 poppler_PIONEER="https://gitlab.freedesktop.org/poppler/poppler.git"
-poppler_PIONEER_STABLE_COMMIT="1d23101ccebe14261c6afc024ea14f29d209e760"
+poppler_PIONEER_STABLE_COMMIT="47d94f39b9975fa9b99fbb39e4e9a8153ea636a6"
+poppler_LEGACY_2026="https://gitlab.freedesktop.org/poppler/poppler.git"
+poppler_LEGACY_2026_TAG="poppler-26.01.0"
+poppler_LEGACY_2026_STABLE_COMMIT="47d94f39b9975fa9b99fbb39e4e9a8153ea636a6"

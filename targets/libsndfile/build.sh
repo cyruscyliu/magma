@@ -14,7 +14,7 @@ if [ ! -d "$TARGET/repo" ]; then
 fi
 
 cd "$TARGET/repo"
-./autogen.sh
+autoreconf -vif
 ./configure --disable-shared --enable-ossfuzzers
 make -j${MAX_JOBS:-$(nproc)} clean
 make -j${MAX_JOBS:-$(nproc)} ossfuzz/sndfile_fuzzer
