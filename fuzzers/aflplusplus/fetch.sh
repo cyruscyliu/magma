@@ -6,8 +6,8 @@ set -e
 # - env FUZZER: path to fuzzer work dir
 ##
 
-# Currently points to the 2021 baseline (Magma v1.2-next)
-AFLPLUSPLUS_STABLE_HASH=458eb0813a6f7d63eed97f18696bca8274533123
+# Currently points to the first commit of 2026
+AFLPLUSPLUS_STABLE_HASH=5e8278daa453328aeb5c599e0ff359e5057108f0
 
 git clone --no-checkout https://github.com/AFLplusplus/AFLplusplus "$FUZZER/repo"
 git -C "$FUZZER/repo" checkout $AFLPLUSPLUS_STABLE_HASH
@@ -27,23 +27,23 @@ EOF
 patch -p1 -d "$FUZZER/repo" << EOF
 --- a/utils/aflpp_driver/aflpp_driver.c
 +++ b/utils/aflpp_driver/aflpp_driver.c
-@@ -53,7 +53,7 @@
-   #include "hash.h"
- #endif
- 
+@@ -113,7 +113,7 @@
+ }
+
+ // AFL++ shared memory fuzz cases
 -int                   __afl_sharedmem_fuzzing = 1;
 +int                   __afl_sharedmem_fuzzing = 0;
- extern unsigned int * __afl_fuzz_len;
+ extern unsigned int  *__afl_fuzz_len;
  extern unsigned char *__afl_fuzz_ptr;
- 
-@@ -111,7 +111,8 @@ extern unsigned int * __afl_fuzz_len;
- __attribute__((weak)) int LLVMFuzzerInitialize(int *argc, char ***argv);
- 
+
+@@ -154,7 +154,8 @@
+ __attribute__((weak)) void *__asan_region_is_poisoned(void *beg, size_t size);
+
  // Notify AFL about persistent mode.
--static volatile char AFL_PERSISTENT[] = "##SIG_AFL_PERSISTENT##";
+-SECTION_RODATA static const char AFL_PERSISTENT[] = "##SIG_AFL_PERSISTENT##";
 +// DISABLED to avoid afl-showmap misbehavior
-+static volatile char AFL_PERSISTENT[] = "##SIG_AFL_NOT_PERSISTENT##";
- int                  __afl_persistent_loop(unsigned int);
- 
++SECTION_RODATA static const char AFL_PERSISTENT[] = "##SIG_AFL_NOT_PERSISTENT##";
+ int                              __afl_persistent_loop(unsigned int);
+
  // Notify AFL about deferred forkserver.
 EOF

@@ -6,8 +6,8 @@ set -e
 # - env FUZZER: path to fuzzer work dir
 ##
 
-# Currently points to the 2021 baseline (Magma v1.2-next)
-LLVM_PROJECT_STABLE_HASH=29cc50e17a6800ca75cd23ed85ae1ddf3e3dcc14
+# Currently points to the first commit of 2026
+LLVM_PROJECT_STABLE_HASH=c2c787c16f5d0b78decc46b963214283465b6342
 
 git clone --no-checkout https://github.com/llvm/llvm-project.git "$FUZZER/repo"
 git -C "$FUZZER/repo" checkout $LLVM_PROJECT_STABLE_HASH

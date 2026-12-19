@@ -13,7 +13,9 @@ fi
 
 cd "$FUZZER/repo/kscheduler/afl_integration/afl-2.52b_kscheduler"
 make clean
-make -j $(nproc)
+# AFL_NO_X86=1 skips the afl-gcc/afl-as self-tests (fail on noble); only the
+# LLVM-mode runtime (afl-llvm-rt.o) is used by Magma.
+AFL_NO_X86=1 make -j $(nproc)
 make -j $(nproc) -C llvm_mode ../afl-llvm-rt.o
 cp afl-llvm-rt.o $OUT
 

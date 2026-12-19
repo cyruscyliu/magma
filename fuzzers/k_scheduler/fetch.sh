@@ -12,8 +12,8 @@ export GOPATH="$FUZZER/repo/go"
 mkdir -p $GOPATH
 go install github.com/SRI-CSL/gllvm/cmd/...@latest
 
-# Currently points to the 2021 baseline (Magma v1.2-next)
-KSCHEDULER_STABLE_HASH=36bc5aa658fa7c9716aee08a8ff22419f28e3fe9
+# Currently points to latest HEAD (no 2026 commits; repo last active before 2026)
+KSCHEDULER_STABLE_HASH=6e78fbeb336d831949883dfd2473dffa98e1f8a1
 
 git clone --no-checkout https://github.com/Dongdongshe/K-Scheduler "$FUZZER/repo/kscheduler"
 git -C "$FUZZER/repo/kscheduler" checkout $KSCHEDULER_STABLE_HASH

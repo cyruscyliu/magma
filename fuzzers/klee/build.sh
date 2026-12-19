@@ -12,8 +12,8 @@ if [ ! -d "$FUZZER/uclibc" ] || [ ! -d "$FUZZER/stp" ] || \
     exit 1
 fi
 
-export CC=clang-9
-export CXX=clang++-9
+export CC=clang-16
+export CXX=clang++-16
 export LLVM_COMPILER=clang
 
 UCLIBC_DIR="$FUZZER/uclibc"
@@ -26,12 +26,13 @@ mkdir -p "$LIBCXX_DIR"
 (
     cd "$FUZZER/uclibc"
     ./configure --make-llvm-lib
-    make -j $(nproc)
+    # clang >= 15 turns -Wint-conversion into a hard error; klee-uclibc predates that
+    make -j $(nproc) UCLIBC_EXTRA_CFLAGS='"-Wno-error=int-conversion"'
 )
 
 # build Libc++
 (
-    export LLVM_VERSION=9
+    export LLVM_VERSION=16
     export SANITIZER_BUILD=
     export BASE="$LIBCXX_DIR"
     export REQUIRES_RTTI=1
@@ -46,8 +47,11 @@ mkdir -p "$LIBCXX_DIR"
 (
     cd "$FUZZER/stp"
     mkdir -p build install && cd build
+    # pinned STP lacks #include <cstdint>; newer libstdc++ no longer provides it transitively
     cmake .. \
         -DSTATICCOMPILE=ON \
+        -DBoost_USE_STATIC_LIBS=ON \
+        -DCMAKE_CXX_FLAGS="-include cstdint" \
         -DCMAKE_INSTALL_PREFIX="$STP_DIR"
     make -j $(nproc)
     make install
@@ -64,10 +68,10 @@ mkdir -p "$LIBCXX_DIR"
         -DENABLE_POSIX_RUNTIME=ON \
         -DKLEE_UCLIBC_PATH="$UCLIBC_DIR" \
         -DENABLE_KLEE_LIBCXX=ON \
-        -DKLEE_LIBCXX_DIR="$LIBCXX_DIR/libc++-install-90/" \
-        -DKLEE_LIBCXX_INCLUDE_DIR="$LIBCXX_DIR/libc++-install-90/include/c++/v1/" \
+        -DKLEE_LIBCXX_DIR="$LIBCXX_DIR/libc++-install-160/" \
+        -DKLEE_LIBCXX_INCLUDE_DIR="$LIBCXX_DIR/libc++-install-160/" \
         -DENABLE_KLEE_EH_CXX=ON \
-        -DKLEE_LIBCXXABI_SRC_DIR="$LIBCXX_DIR/llvm-90/libcxxabi" \
+        -DKLEE_LIBCXXABI_SRC_DIR="$LIBCXX_DIR/llvm-160/libcxxabi" \
         -DENABLE_UNIT_TESTS=OFF \
         -DENABLE_SYSTEM_TESTS=OFF
     make -j $(nproc)

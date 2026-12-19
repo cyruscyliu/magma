@@ -33,14 +33,14 @@ fi
     mkdir -p build
     pushd build
     cmake -G Ninja ../ \
-        -DQSYM_BACKEND=OFF \
+        -DSYMCC_RT_BACKEND=simple \
         -DZ3_DIR="$FUZZER/z3/cmake_conf"
     ninja
     popd
 
-    pushd util/symcc_fuzzing_helper
-    cargo build --release
-    popd
+    # symcc_fuzzing_helper (cargo) is intentionally not built: this fuzzer only
+    # produces an analysis build (run.sh does not run a fuzzer), and the helper's
+    # Cargo.lock v4 is not readable by the distro cargo.
 )
 
 # build libc++

@@ -6,8 +6,8 @@ set -e
 # - env FUZZER: path to fuzzer work dir
 ##
 
-# Currently points to the 2021 baseline (Magma v1.2-next)
-KLEE_STABLE_HASH=df04aeadefb4e1c34c7ef8b9123947ff045a34d9
+# Currently points to the first commit of 2026
+KLEE_STABLE_HASH=769342c6a4570311534c8062abc6ce831bd03eb6
 
 git clone --no-checkout https://github.com/klee/klee.git "$FUZZER/klee"
 git -C "$FUZZER/klee" checkout $KLEE_STABLE_HASH

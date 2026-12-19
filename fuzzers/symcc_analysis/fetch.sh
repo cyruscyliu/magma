@@ -6,8 +6,8 @@ set -e
 # - env FUZZER: path to fuzzer work dir
 ##
 
-# Currently points to the 2021 baseline (Magma v1.2-next)
-SYMCC_STABLE_HASH=82151a62e3b702a2c699ca4d8ef91d3bf9beeb2b
+# Currently points to the first commit of 2026
+SYMCC_STABLE_HASH=f72e02e9f09275ecfdf7b382253a4f7410e05a4c
 
 git clone --no-checkout https://github.com/eurecom-s3/symcc.git "$FUZZER/symcc"
 git -C "$FUZZER/symcc" checkout $SYMCC_STABLE_HASH

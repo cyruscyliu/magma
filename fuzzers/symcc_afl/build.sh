@@ -15,8 +15,10 @@ fi
 # build AFL
 (
     cd "$FUZZER/afl"
-    CC=clang make -j $(nproc)
-    CC=clang make -j $(nproc) -C llvm_mode
+    # AFL_NO_X86=1 / "-o test_build" skip self-tests that give false negatives
+    # with modern clang (-O3 folds the test-instr.c branch into a select).
+    CC=clang AFL_NO_X86=1 make -j $(nproc)
+    CC=clang make -j $(nproc) -C llvm_mode -o test_build
 )
 
 # build Z3
@@ -35,7 +37,8 @@ fi
 # build SymCC
 (
     cd "$FUZZER/symcc"
-    export CXXFLAGS="$CXXFLAGS -DNDEBUG"
+    # -include optional: SymCC headers use std::optional without including it
+    export CXXFLAGS="$CXXFLAGS -DNDEBUG -include optional"
 
     mkdir -p build
     pushd build

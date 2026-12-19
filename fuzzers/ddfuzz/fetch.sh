@@ -6,11 +6,27 @@ set -e
 # - env FUZZER: path to fuzzer work dir
 ##
 
-# Currently points to the 2021 baseline (Magma v1.2-next)
+# Currently points to latest HEAD (no 2026 commits; repo last active before 2026)
 DDFUZZ_STABLE_HASH=319f702e9a2317970d829e458ec6d035f0aeb134
 
 git clone --no-checkout https://github.com/elManto/DDFuzz "$FUZZER/repo"
 git -C "$FUZZER/repo" checkout $DDFUZZ_STABLE_HASH
+
+# Fix: port the LLVM passes to LLVM >= 14 (LLVM 9 is not packaged on Ubuntu noble):
+#  - include llvm/Pass.h explicitly (ModulePass is no longer pulled in transitively)
+#  - IRBuilder::CreateLoad/CreateGEP now require an explicit pointee type
+for f in afl-llvm-pass.so.cc ddg_instr.cpp; do
+  sed -i -E \
+    -e 's|^(#include "llvm/IR/Module.h")|\1\n#include "llvm/Pass.h"|' \
+    -e 's/IRB\.CreateLoad\(([A-Za-z_][A-Za-z0-9_]*)\)/IRB.CreateLoad(\1->getType()->getPointerElementType(), \1)/g' \
+    -e 's/IRB\.CreateGEP\(MapPtr,/IRB.CreateGEP(MapPtr->getType()->getPointerElementType(), MapPtr,/' \
+    -e 's/^( *)MapPtr,$/\1MapPtr->getType()->getPointerElementType(), MapPtr,/' \
+    -e 's/->getNumArgOperands\(\)/->arg_size()/g' \
+    "$FUZZER/repo/instrumentation/$f"
+done
+
+# Fix: clang 14 dropped -fno-experimental-new-pass-manager; the legacy-PM plugins need -flegacy-pass-manager
+sed -i 's/"-fno-experimental-new-pass-manager"/"-flegacy-pass-manager"/' "$FUZZER/repo/src/afl-cc.c"
 
 # Fix: CMake-based build systems fail with duplicate (of main) or undefined references (of LLVMFuzzerTestOneInput)
 sed -i '{s/^int main/__attribute__((weak)) &/}' $FUZZER/repo/utils/aflpp_driver/aflpp_driver.c
