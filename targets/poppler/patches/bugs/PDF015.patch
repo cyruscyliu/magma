@@ -1,8 +1,8 @@
 diff --git a/poppler/FileSpec.cc b/poppler/FileSpec.cc
-index 62782603..985483f8 100644
+index 03d141b2d..aae8adf26 100644
 --- a/poppler/FileSpec.cc
 +++ b/poppler/FileSpec.cc
-@@ -104,9 +104,14 @@ bool EmbFile::save2(FILE *f)
+@@ -99,9 +99,14 @@ bool EmbFile::save2(FILE *f)
  {
      int c;
  
@@ -15,5 +15,5 @@ index 62782603..985483f8 100644
 +    MAGMA_LOG("%MAGMA_BUG%", !m_objStr.isStream());
 +#endif
  
-     m_objStr.streamReset();
-     while ((c = m_objStr.streamGetChar()) != EOF) {
+     if (!m_objStr.streamRewind()) {
+         return false;

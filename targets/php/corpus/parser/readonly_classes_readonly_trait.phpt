@@ -1,7 +1,0 @@
-<?php
-
-readonly trait Foo
-{
-}
-
-?>

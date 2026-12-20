@@ -1,17 +1,14 @@
-diff --git a/src/select.c b/src/select.c
 --- a/src/select.c
 +++ b/src/select.c
-@@ -8293,11 +8293,18 @@ int sqlite3Select(
-   if( (p->selFlags & (SF_Distinct|SF_Aggregate))==SF_Distinct
+@@ -8282,10 +8282,17 @@ int sqlite3Select(
     && sqlite3CopySortOrder(pEList, sSort.pOrderBy)
     && sqlite3ExprListCompare(pEList, sSort.pOrderBy, -1)==0
     && OptimizationEnabled(db, SQLITE_GroupByOrder)
--#ifndef SQLITE_OMIT_WINDOWFUNC
 +#ifdef MAGMA_ENABLE_FIXES
-+ #ifndef SQLITE_OMIT_WINDOWFUNC
+ #ifndef SQLITE_OMIT_WINDOWFUNC
     && p->pWin==0
-+ #endif
  #endif
++#endif
    ){
 +#ifdef MAGMA_ENABLE_CANARIES
 +#ifndef SQLITE_OMIT_WINDOWFUNC

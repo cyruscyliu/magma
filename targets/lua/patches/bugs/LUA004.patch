@@ -1,8 +1,8 @@
 diff --git a/ldebug.c b/ldebug.c
-index 09ec197c..71b7ff45 100644
+index 8e3657a9..a4b64532 100644
 --- a/ldebug.c
 +++ b/ldebug.c
-@@ -133,6 +133,10 @@ LUA_API void lua_sethook (lua_State *L, lua_Hook func, int mask, int count) {
+@@ -135,6 +135,10 @@ LUA_API void lua_sethook (lua_State *L, lua_Hook func, int mask, int count) {
      mask = 0;
      func = NULL;
    }
@@ -13,7 +13,7 @@ index 09ec197c..71b7ff45 100644
    L->hook = func;
    L->basehookcount = count;
    resethookcount(L);
-@@ -920,7 +924,9 @@ int luaG_tracecall (lua_State *L) {
+@@ -936,7 +940,9 @@ static int changedline (const Proto *p, int oldpc, int newpc) {
  int luaG_traceexec (lua_State *L, const Instruction *pc) {
    CallInfo *ci = L->ci;
    lu_byte mask = cast_byte(L->hookmask);
@@ -23,7 +23,7 @@ index 09ec197c..71b7ff45 100644
    int counthook;
    if (!(mask & (LUA_MASKLINE | LUA_MASKCOUNT))) {  /* no hooks? */
      ci->u.l.trap = 0;  /* don't need to stop again */
-@@ -942,15 +948,32 @@ int luaG_traceexec (lua_State *L, const Instruction *pc) {
+@@ -958,15 +964,32 @@ int luaG_traceexec (lua_State *L, const Instruction *pc) {
    if (counthook)
      luaD_hook(L, LUA_HOOKCOUNT, -1, 0, 0);  /* call count hook */
    if (mask & LUA_MASKLINE) {
@@ -57,7 +57,7 @@ index 09ec197c..71b7ff45 100644
    if (L->status == LUA_YIELD) {  /* did hook yield? */
      if (counthook)
 diff --git a/ldo.c b/ldo.c
-index f825d959..a146cf5a 100644
+index 7135079b..2589be9b 100644
 --- a/ldo.c
 +++ b/ldo.c
 @@ -497,7 +497,11 @@ static void rethook (lua_State *L, CallInfo *ci, int nres) {
@@ -72,7 +72,7 @@ index f825d959..a146cf5a 100644
        if (p->flag & PF_VAHID)
          delta = ci->u.l.nextraargs + p->numparams + 1;
      }
-@@ -455,8 +459,13 @@ static void rethook (lua_State *L, CallInfo *ci, int nres) {
+@@ -506,8 +510,13 @@ static void rethook (lua_State *L, CallInfo *ci, int nres) {
      luaD_hook(L, LUA_HOOKRET, -1, ftransfer, nres);  /* call it */
      ci->func.p -= delta;
    }
@@ -84,15 +84,29 @@ index f825d959..a146cf5a 100644
 +    L->oldpc = ci->previous->u.l.savedpc;
 +#endif
  }
-
-
+ 
+ 
+diff --git a/lstate.c b/lstate.c
+index c5e3b437..07524a8e 100644
+--- a/lstate.c
++++ b/lstate.c
+@@ -238,7 +238,9 @@ static void preinit_thread (lua_State *L, global_State *g) {
+   L->openupval = NULL;
+   L->status = LUA_OK;
+   L->errfunc = 0;
++#ifdef ENABLE_MAGMA_FIXES
+   L->oldpc = 0;
++#endif
+   L->base_ci.previous = L->base_ci.next = NULL;
+ }
+ 
 diff --git a/lstate.h b/lstate.h
-index 1c81b6ed..fe01f0c1 100644
+index c1283bb6..bc0eadc4 100644
 --- a/lstate.h
 +++ b/lstate.h
-@@ -343,6 +343,9 @@ struct lua_State {
+@@ -289,6 +289,9 @@ struct lua_State {
    StkIdRel top;  /* first free slot in the stack */
-   global_State *l_G;
+   struct global_State *l_G;
    CallInfo *ci;  /* call info for current function */
 +#ifndef MAGMA_ENABLE_FIXES
 +  const Instruction *oldpc;
@@ -100,7 +114,7 @@ index 1c81b6ed..fe01f0c1 100644
    StkIdRel stack_last;  /* end of stack (last element + 1) */
    StkIdRel stack;  /* stack base */
    UpVal *openupval;  /* list of open upvalues in this stack */
-@@ -300,6 +303,8 @@ struct lua_State {
+@@ -300,7 +303,9 @@ struct lua_State {
    volatile lua_Hook hook;
    ptrdiff_t errfunc;  /* current error handling function (stack index) */
    l_uint32 nCcalls;  /* number of nested non-yieldable or C calls */
@@ -111,11 +125,11 @@ index 1c81b6ed..fe01f0c1 100644
    int basehookcount;
    int hookcount;
 diff --git a/lvm.c b/lvm.c
-index b6b18a69..0a7134ff 100644
+index c9729bcc..572b6a23 100644
 --- a/lvm.c
 +++ b/lvm.c
-@@ -1895,7 +1895,11 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
-         ProtectNT(luaT_adjustvarargs(L, GETARG_A(i), ci, cl->p));
+@@ -1956,7 +1956,11 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
+         ProtectNT(luaT_adjustvarargs(L, ci, cl->p));
          if (l_unlikely(trap)) {  /* previous "Protect" updated trap */
            luaD_hookcall(L, ci);
 +#ifdef MAGMA_ENABLE_FIXES

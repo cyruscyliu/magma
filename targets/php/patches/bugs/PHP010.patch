@@ -38,7 +38,7 @@ index 8606bdd926..7c4e35d12a 100644
  				exif_process_SOFn(data+pos, marker, &sof_info);
  				ImageInfo->Thumbnail.height   = sof_info.height;
  				ImageInfo->Thumbnail.width    = sof_info.width;
-@@ -4996,7 +5011,11 @@ PHP_FUNCTION(exif_thumbnail)
+@@ -4945,7 +4945,11 @@
  	RETVAL_STRINGL(ImageInfo.Thumbnail.data, ImageInfo.Thumbnail.size);
  	if ((z_width || z_height) && (!ImageInfo.Thumbnail.width || !ImageInfo.Thumbnail.height)) {
 +	#ifdef MAGMA_ENABLE_FIXES

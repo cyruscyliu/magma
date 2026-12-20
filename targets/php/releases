@@ -1,2 +1,5 @@
 php_PIONEER="https://github.com/php/php-src.git"
 php_PIONEER_STABLE_COMMIT="e49be5f8e2903dbefa262847f1494c8e4c86004e"
+php_LEGACY_2026="https://github.com/php/php-src.git"
+php_LEGACY_2026_TAG="php-8.4.17"
+php_LEGACY_2026_STABLE_COMMIT="e49be5f8e2903dbefa262847f1494c8e4c86004e"

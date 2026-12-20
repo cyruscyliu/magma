@@ -1,6 +1,0 @@
-<?php
-
-#[\Deprecated]
-enum Demo {}
-
-?>

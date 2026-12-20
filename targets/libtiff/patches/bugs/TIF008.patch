@@ -1,8 +1,8 @@
 diff --git a/libtiff/tif_next.c b/libtiff/tif_next.c
-index f000574e..34cf0782 100644
+index 0ba61ae..ba8b3cc 100644
 --- a/libtiff/tif_next.c
 +++ b/libtiff/tif_next.c
-@@ -137,11 +137,21 @@ static int NeXTDecode(TIFF *tif, uint8_t *buf, tmsize_t occ, uint16_t s)
+@@ -137,18 +137,29 @@ static int NeXTDecode(TIFF *tif, uint8_t *buf, tmsize_t occ, uint16_t s)
                       * bounds, potentially resulting in a security
                       * issue.
                       */
@@ -14,7 +14,7 @@ index f000574e..34cf0782 100644
 +#endif
 +                    {
 +#ifdef MAGMA_ENABLE_CANARIES
-+                    MAGMA_LOG("%MAGMA_BUG%", op_offset >= scanline);
++                        MAGMA_LOG("%MAGMA_BUG%", op_offset >= scanline);
 +#endif
                          SETPIXEL(op, grey);
 +                    }
@@ -24,7 +24,7 @@ index f000574e..34cf0782 100644
                      if (op_offset >= scanline)
                      {
                          TIFFErrorExtR(tif, module,
-@@ -149,6 +159,7 @@ static int NeXTDecode(TIFF *tif, uint8_t *buf, tmsize_t occ, uint16_t s)
+                                       "Invalid data for scanline %" PRIu32,
                                        tif->tif_row);
                          return (0);
                      }

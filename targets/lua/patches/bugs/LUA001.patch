@@ -1,10 +1,10 @@
 diff --git a/ldebug.c b/ldebug.c
-index 8b4bd546..528a7196 100644
+index 8e3657a9..8b3a61ea 100644
 --- a/ldebug.c
 +++ b/ldebug.c
-@@ -184,8 +184,16 @@ static const char *upvalname (const Proto *p, int uv) {
+@@ -186,8 +186,16 @@ static const char *upvalname (const Proto *p, int uv) {
  static const char *findvararg (CallInfo *ci, int n, StkId *pos) {
-   if (clLvalue(s2v(ci->func.p))->p->flag & PF_ISVARARG) {
+   if (clLvalue(s2v(ci->func.p))->p->flag & PF_VAHID) {
      int nextra = ci->u.l.nextraargs;
 +#ifdef MAGMA_ENABLE_FIXES
      if (n >= -nextra) {  /* 'n' is negative */
@@ -19,7 +19,7 @@ index 8b4bd546..528a7196 100644
        return "(vararg)";  /* generic name for any vararg */
      }
    }
-@@ -198,7 +206,11 @@ const char *luaG_findlocal (lua_State *L, CallInfo *ci, int n, StkId *pos) {
+@@ -200,7 +208,11 @@ const char *luaG_findlocal (lua_State *L, CallInfo *ci, int n, StkId *pos) {
    const char *name = NULL;
    if (isLua(ci)) {
      if (n < 0)  /* access to vararg values? */

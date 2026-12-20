@@ -16,18 +16,25 @@ fi
 export WORK="$TARGET/work"
 rm -rf "$WORK"
 mkdir -p "$WORK"
+mkdir -p "$WORK/lib" "$WORK/include"
+
+pushd "$TARGET/freetype2"
+./autogen.sh
+./configure --prefix="$WORK" --disable-shared --with-bzip2=no --with-brotli=no PKG_CONFIG_PATH="$WORK/lib/pkgconfig"
+make -j${MAX_JOBS:-$(nproc)} clean
+make -j${MAX_JOBS:-$(nproc)}
+make install
+
 mkdir -p "$WORK/poppler"
 cd "$WORK/poppler"
 rm -rf *
 
+EXTRA=""
+test -n "$AR" && EXTRA="$EXTRA -DCMAKE_AR=$AR"
+test -n "$RANLIB" && EXTRA="$EXTRA -DCMAKE_RANLIB=$RANLIB"
+
 cmake "$TARGET/repo" \
-  -DCMAKE_CXX_STANDARD=20 \
-  -DCMAKE_CXX_STANDARD_REQUIRED=ON \
-  -DCMAKE_CXX_EXTENSIONS=OFF \
-  -DCMAKE_CXX_FLAGS="$CXXFLAGS" \
-  -DCMAKE_EXE_LINKER_FLAGS="$LDFLAGS $LIBS" \
-  -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS $LIBS" \
-  -DFREETYPE_LIBRARY=$(find /usr/lib -name 'libfreetype.so' | head -1) \
+  $EXTRA \
   -DCMAKE_BUILD_TYPE=debug \
   -DBUILD_SHARED_LIBS=OFF \
   -DFONT_CONFIGURATION=generic \
@@ -37,33 +44,28 @@ cmake "$TARGET/repo" \
   -DENABLE_LIBPNG=ON \
   -DENABLE_LIBTIFF=ON \
   -DENABLE_LIBJPEG=ON \
-  -DENABLE_BOOST=ON \
-  -DWITH_Cairo=ON \
+  -DENABLE_SPLASH=ON \
   -DENABLE_UTILS=ON \
+  -DWITH_Cairo=ON \
+  -DENABLE_LCMS=OFF \
   -DENABLE_LIBCURL=OFF \
   -DENABLE_GLIB=OFF \
   -DENABLE_GOBJECT_INTROSPECTION=OFF \
   -DENABLE_QT5=OFF \
-  -DENABLE_QT6=OFF \
+  -DENABLE_LIBCURL=OFF \
   -DENABLE_NSS3=OFF \
-  -DENABLE_GPGME=OFF 
+  -DENABLE_GPGME=OFF \
+  -DENABLE_QT6=OFF \
+  -DFREETYPE_INCLUDE_DIRS="$WORK/include/freetype2" \
+  -DFREETYPE_LIBRARY="$WORK/lib/libfreetype.a" \
+  -DICONV_LIBRARIES="/usr/lib/x86_64-linux-gnu/libc.so" \
+  -DCMAKE_EXE_LINKER_FLAGS_INIT="$LIBS"
 make -j${MAX_JOBS:-$(nproc)} poppler poppler-cpp pdfimages pdftoppm
+EXTRA=""
 
 cp "$WORK/poppler/utils/"{pdfimages,pdftoppm} "$OUT/"
-$CXX $CXXFLAGS -std=c++20 \
-    -I"$WORK/poppler/cpp" -I"$TARGET/repo/cpp" \
+$CXX $CXXFLAGS -std=c++11 -I"$WORK/poppler/cpp" -I"$TARGET/repo/cpp" \
     "$TARGET/src/pdf_fuzzer.cc" -o "$OUT/pdf_fuzzer" \
-    "$WORK/poppler/cpp/libpoppler-cpp.a" "$WORK/poppler/libpoppler.a" "$(find /usr/lib -name 'libfreetype.so' | head -1)" \
-    $LDFLAGS $LIBS $LIB_FUZZING_ENGINE -ljpeg -lz -lopenjp2 -lpng -ltiff -llcms2 -lm -lpthread -pthread
-# --- gen-patch harness: pdf_save_page_fuzzer ---
-$CXX $CXXFLAGS -std=c++20 \
-    -I"$WORK/poppler" -I"$WORK/poppler/poppler" -I"$TARGET/repo" -I"$TARGET/repo/poppler" -I"$TARGET/repo/goo" \
-    "$TARGET/src/pdf_save_page_fuzzer.cc" -o "$OUT/pdf_save_page_fuzzer" \
-    "$WORK/poppler/libpoppler.a" "$(find /usr/lib -name 'libfreetype.so' | head -1)" \
-    $LDFLAGS $LIBS $LIB_FUZZING_ENGINE -ljpeg -lz -lopenjp2 -lpng -ltiff -llcms2 -lm -lpthread -pthread
-# --- gen-patch harness: pdf_toc_fuzzer ---
-$CXX $CXXFLAGS -std=c++20 \
-    -I"$WORK/poppler/cpp" -I"$TARGET/repo/cpp" \
-    "$TARGET/src/pdf_toc_fuzzer.cc" -o "$OUT/pdf_toc_fuzzer" \
-    "$WORK/poppler/cpp/libpoppler-cpp.a" "$WORK/poppler/libpoppler.a" "$(find /usr/lib -name 'libfreetype.so' | head -1)" \
-    $LDFLAGS $LIBS $LIB_FUZZING_ENGINE -ljpeg -lz -lopenjp2 -lpng -ltiff -llcms2 -lm -lpthread -pthread
+    "$WORK/poppler/cpp/libpoppler-cpp.a" "$WORK/poppler/libpoppler.a" \
+    "$WORK/lib/libfreetype.a" $LDFLAGS $LIBS $LIB_FUZZING_ENGINE -ljpeg -lz \
+    -lopenjp2 -lpng -ltiff -llcms2 -lm -lpthread -pthread

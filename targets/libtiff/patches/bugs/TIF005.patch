@@ -1,8 +1,8 @@
 diff --git a/libtiff/tif_luv.c b/libtiff/tif_luv.c
-index 021756d5..6eb43723 100644
+index 6a63ead..780107e 100644
 --- a/libtiff/tif_luv.c
 +++ b/libtiff/tif_luv.c
-@@ -1663,7 +1663,9 @@ static void LogLuvClose(TIFF *tif)
+@@ -1680,7 +1680,9 @@ static void LogLuvClose(TIFF *tif)
       * before they have been recorded in the file, we reset them here.
       * Note: this is really a nasty approach. See PixarLogClose
       */
@@ -12,7 +12,7 @@ index 021756d5..6eb43723 100644
      {
          /* See PixarLogClose. Might avoid issues with tags whose size depends
           * on those below, but not completely sure this is enough. */
-@@ -1672,6 +1674,9 @@ static void LogLuvClose(TIFF *tif)
+@@ -1689,6 +1691,9 @@ static void LogLuvClose(TIFF *tif)
          td->td_bitspersample = 16;
          td->td_sampleformat = SAMPLEFORMAT_INT;
      }
@@ -20,5 +20,5 @@ index 021756d5..6eb43723 100644
 +    MAGMA_LOG("%MAGMA_BUG%", sp->encoder_state == 0);
 +#endif
  }
- 
+
  static void LogLuvCleanup(TIFF *tif)

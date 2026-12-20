@@ -1,8 +1,8 @@
 diff --git a/ext/intl/locale/locale_methods.cpp b/ext/intl/locale/locale_methods.cpp
-index 0db2e70bde..53439cf1b8 100644
 --- a/ext/intl/locale/locale_methods.cpp
 +++ b/ext/intl/locale/locale_methods.cpp
-@@ -574,9 +574,15 @@ static void get_icu_disp_value_src_php( const char* tag_name, INTERNAL_FUNCTION_
+@@ -573,11 +573,17 @@ static void get_icu_disp_value_src_php( const char* tag_name, INTERNAL_FUNCTION_
+ 		Z_PARAM_PATH_OR_NULL(disp_loc_name, disp_loc_name_len)
  	ZEND_PARSE_PARAMETERS_END();
 
 +#ifdef MAGMA_ENABLE_FIXES
@@ -18,3 +18,4 @@ index 0db2e70bde..53439cf1b8 100644
 +#endif
 
  	if(loc_name_len == 0) {
+ 		loc_name = (char *)intl_locale_get_default();

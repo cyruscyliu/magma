@@ -1,4 +1,0 @@
-<?php
-
-for (;(void)true;);
-?>

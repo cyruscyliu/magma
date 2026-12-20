@@ -1,0 +1,44 @@
+--- a/xmlmemory.c
++++ b/xmlmemory.c
+@@ -98,8 +98,13 @@
+ 
+     xmlInitParser();
+ 
++#ifdef MAGMA_ENABLE_FIXES
+     if (size > (MAX_SIZE_T - RESERVE_SIZE))
+         return(NULL);
++#endif
++#ifdef MAGMA_ENABLE_CANARIES
++    MAGMA_LOG("%MAGMA_BUG%", size > (MAX_SIZE_T - RESERVE_SIZE));
++#endif
+ 
+     p = (MEMHDR *) malloc(RESERVE_SIZE + size);
+     if (!p)
+@@ -148,8 +153,13 @@
+ 
+     xmlInitParser();
+ 
++#ifdef MAGMA_ENABLE_FIXES
+     if (size > (MAX_SIZE_T - RESERVE_SIZE))
+         return(NULL);
++#endif
++#ifdef MAGMA_ENABLE_CANARIES
++    MAGMA_LOG("%MAGMA_BUG%", size > (MAX_SIZE_T - RESERVE_SIZE));
++#endif
+ 
+     p = CLIENT_2_HDR(ptr);
+     if (p->mh_tag != MEMTAG) {
+@@ -239,8 +249,13 @@
+ 
+     xmlInitParser();
+ 
++#ifdef MAGMA_ENABLE_FIXES
+     if (size > (MAX_SIZE_T - RESERVE_SIZE))
+         return(NULL);
++#endif
++#ifdef MAGMA_ENABLE_CANARIES
++    MAGMA_LOG("%MAGMA_BUG%", size > (MAX_SIZE_T - RESERVE_SIZE));
++#endif
+ 
+     p = (MEMHDR *) malloc(RESERVE_SIZE + size);
+     if (!p)

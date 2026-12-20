@@ -2,7 +2,7 @@ diff --git a/ssl/statem/statem_dtls.c b/ssl/statem/statem_dtls.c
 index 564829c808..b9b180d4a9 100644
 --- a/ssl/statem/statem_dtls.c
 +++ b/ssl/statem/statem_dtls.c
-@@ -459,12 +459,19 @@ static int dtls1_preprocess_fragment(SSL_CONNECTION *s, struct hm_header_st *msg_hdr)
+@@ -459,12 +459,19 @@ static int dtls1_preprocess_fragment(SSL_CONNECTION *s,
      frag_off = msg_hdr->frag_off;
      frag_len = msg_hdr->frag_len;
  

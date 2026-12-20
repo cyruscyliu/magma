@@ -1,6 +1,6 @@
 --- a/crypto/asn1/a_d2i_fp.c
 +++ b/crypto/asn1/a_d2i_fp.c
-@@ -193,8 +193,11 @@ int asn1_d2i_read_bio(BIO *in, BUF_MEM **pb)
+@@ -193,9 +193,12 @@ int asn1_d2i_read_bio(BIO *in, BUF_MEM **pb)
              /* suck in slen bytes of data */
              want = slen;
              if (want > (len - off)) {
@@ -14,6 +14,7 @@
 +#endif
                  if (want > INT_MAX /* BIO_read takes an int length */ || len + want < len) {
                      ERR_raise(ERR_LIB_ASN1, ASN1_R_TOO_LONG);
+                     goto err;
 @@ -217,6 +220,16 @@ int asn1_d2i_read_bio(BIO *in, BUF_MEM **pb)
                      want -= chunk;
                      while (chunk > 0) {

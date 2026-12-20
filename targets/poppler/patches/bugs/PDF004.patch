@@ -1,9 +1,9 @@
 diff --git a/splash/SplashXPathScanner.cc b/splash/SplashXPathScanner.cc
-index 3d7db3ac..e7390903 100644
+index 5876448db..9329a1992 100644
 --- a/splash/SplashXPathScanner.cc
 +++ b/splash/SplashXPathScanner.cc
-@@ -449,9 +449,14 @@ void SplashXPathScanner::clipAALine(SplashBitmap *aaBuf, const int *x0, const in
-         xx = *x0 * splashAASize;
+@@ -416,9 +416,14 @@ void SplashXPathScanner::clipAALine(SplashBitmap *aaBuf, const int *x0, const in
+         int xx = *x0 * splashAASize;
          if (yy >= yyMin && yy <= yyMax) {
              const int intersectionIndex = splashAASize * y + yy - yMin;
 +#ifdef MAGMA_ENABLE_FIXES
@@ -15,5 +15,5 @@ index 3d7db3ac..e7390903 100644
 +            MAGMA_LOG("%MAGMA_BUG%", MAGMA_OR(intersectionIndex < 0, (unsigned)intersectionIndex >= allIntersections.size()));
 +#endif
              const auto &line = allIntersections[intersectionIndex];
-             interIdx = 0;
-             interCount = 0;
+             size_t interIdx = 0;
+             int interCount = 0;

@@ -1,7 +1,6 @@
-diff --git a/src/select.c b/src/select.c
 --- a/src/select.c
 +++ b/src/select.c
-@@ -4502,10 +4502,15 @@ static int flattenSubquery(
+@@ -4502,11 +4502,16 @@ static int flattenSubquery(
    if( (pSubitem->fg.jointype & (JT_OUTER|JT_LTORJ))!=0 ){
      if( pSubSrc->nSrc>1                        /* (3a) */
       /**** || IsVirtual(pSubSrc->a[0].pSTab)      (3b)-omitted */
@@ -17,4 +16,4 @@ diff --git a/src/select.c b/src/select.c
 +#endif
      isOuterJoin = 1;
    }
-
+ 

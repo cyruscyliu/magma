@@ -1,8 +1,8 @@
 diff --git a/poppler/Parser.cc b/poppler/Parser.cc
-index ce0f1fd2..c808a031 100644
+index 415fa5e55..76035243d 100644
 --- a/poppler/Parser.cc
 +++ b/poppler/Parser.cc
-@@ -307,9 +307,16 @@ Stream *Parser::makeStream(Object &&dict, const unsigned char *fileKey, CryptAlg
+@@ -309,9 +309,16 @@ Stream *Parser::makeStream(Object &&dict, const unsigned char *fileKey, CryptAlg
              // When building the xref we can't use it so use this
              // kludge for broken PDF files: just add 5k to the length, and
              // hope its enough

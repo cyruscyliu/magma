@@ -1,5 +1,3 @@
-diff --git a/ext/fts5/fts5_hash.c b/ext/fts5/fts5_hash.c
-index 5e0959aa8e..b0c59321ce 100644
 --- a/ext/fts5/fts5_hash.c
 +++ b/ext/fts5/fts5_hash.c
 @@ -463,9 +463,16 @@ static int fts5HashEntrySort(

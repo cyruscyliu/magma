@@ -2,7 +2,8 @@ diff --git a/ext/phar/phar.c b/ext/phar/phar.c
 index 9b21eb7e2a..a6f0176b6e 100644
 --- a/ext/phar/phar.c
 +++ b/ext/phar/phar.c
-@@ -2070,7 +2070,14 @@ next_extension:
+@@ -2059,7 +2059,14 @@
+ 	pos = memchr(filename + 1, '.', filename_len);
  	while (pos) {
  		while (pos != filename && (*(pos - 1) == '/' || *(pos - 1) == '\0')) {
 +		#ifdef MAGMA_ENABLE_FIXES
@@ -16,4 +17,3 @@ index 9b21eb7e2a..a6f0176b6e 100644
  			if (!pos) {
  				return FAILURE;
  			}
- 		}

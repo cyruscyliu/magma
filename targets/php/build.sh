@@ -13,32 +13,28 @@ if [ ! -d "$TARGET/repo" ]; then
     exit 1
 fi
 
-# The source code of oniguruma is cloned in preinstall.sh. Do a cp + sudo rm
-# over mv so that the script has the correct permissions to build oniguruma.
-cp -r "$TARGET/oniguruma" "$TARGET/repo/oniguruma" && \
-    sudo rm -rf "$TARGET/oniguruma"
-
 cd "$TARGET/repo"
 export ONIG_CFLAGS="-I$PWD/oniguruma/src"
 export ONIG_LIBS="-L$PWD/oniguruma/src/.libs -l:libonig.a"
 
 # PHP's zend_function union is incompatible with the object-size sanitizer
-export EXTRA_CFLAGS="$CFLAGS -fno-sanitize=object-size"
+# opcache's zend_shared_alloc.c calls memfd_create() without including <sys/mman.h>
+export EXTRA_CFLAGS="$CFLAGS -fno-sanitize=object-size -include sys/mman.h"
 export EXTRA_CXXFLAGS="$CXXFLAGS -fno-sanitize=object-size"
 
 unset CFLAGS
 unset CXXFLAGS
 
-# These need to be exported to build latest PHP with honggfuzz
-export CFLAGS="-fPIE"
-export CXXFLAGS="-fPIE"
-export LDFLAGS="$LDFLAGS -pie"
+# build oniguruma and link statically; it must exist before PHP's ./configure,
+# otherwise every link-based configure check fails on -l:libonig.a
+pushd oniguruma
+autoreconf -vfi
+./configure --disable-shared
+make -j${MAX_JOBS:-$(nproc)}
+popd
 
 #build the php library
 ./buildconf
-
-# Note: the acv_cv_func_fork=yes is needed to avoid the fork()
-# check in configure which fails when using the hongfuzz compiler
 LIB_FUZZING_ENGINE="-Wall $LIB_FUZZING_ENGINE" ./configure \
     --disable-all \
     --enable-option-checking=fatal \
@@ -50,17 +46,12 @@ LIB_FUZZING_ENGINE="-Wall $LIB_FUZZING_ENGINE" ./configure \
     --without-pcre-jit \
     --disable-phpdbg \
     --disable-cgi \
-    --with-pic \
-    ac_cv_func_fork=yes
+    --with-pic
 
 make -j${MAX_JOBS:-$(nproc)} clean
 
-# build oniguruma and link statically
-pushd oniguruma
-autoreconf -vfi
-./configure --disable-shared
-make -j${MAX_JOBS:-$(nproc)}
-popd
+# "make clean" also removes oniguruma's static library; rebuild it
+make -C oniguruma -j${MAX_JOBS:-$(nproc)}
 
 make -j${MAX_JOBS:-$(nproc)}
 
@@ -77,5 +68,3 @@ for fuzzerName in `ls sapi/fuzzer/corpus`; do
     mkdir -p "$TARGET/corpus/${fuzzerName}"
     cp sapi/fuzzer/corpus/${fuzzerName}/* "$TARGET/corpus/${fuzzerName}/"
 done
-# --- gen-patch harness: execute ---
-cp "$TARGET/repo/sapi/fuzzer/php-fuzz-execute" "$OUT/execute"

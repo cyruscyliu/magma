@@ -1,28 +1,26 @@
-diff --git a/parser.c b/parser.c
-index ad035f3c..4a438f4b 100644
 --- a/parser.c
 +++ b/parser.c
-@@ -3520,6 +3520,7 @@ xmlParseNCNameComplex(xmlParserCtxtPtr ctxt) {
-                     XML_MAX_TEXT_LENGTH :
+@@ -3199,6 +3199,7 @@
                      XML_MAX_NAME_LENGTH;
+     int old10 = (ctxt->options & XML_PARSE_OLD10) ? 1 : 0;
      size_t startPosition = 0;
 +    const xmlChar *end;
  
      ret.name = NULL;
      ret.hashValue = 0;
-@@ -3528,6 +3529,7 @@ xmlParseNCNameComplex(xmlParserCtxtPtr ctxt) {
+@@ -3207,6 +3208,7 @@
       * Handler for more complex cases
       */
      startPosition = CUR_PTR - BASE_PTR;
 +    end = ctxt->input->cur;
      c = xmlCurrentChar(ctxt, &l);
      if ((c == ' ') || (c == '>') || (c == '/') || /* accelerators */
- 	(!xmlIsNameStartChar(ctxt, c) || (c == ':'))) {
-@@ -3539,13 +3541,21 @@ xmlParseNCNameComplex(xmlParserCtxtPtr ctxt) {
+ 	(!xmlIsNameStartChar(c, old10) || (c == ':'))) {
+@@ -3218,13 +3220,21 @@
          if (len <= INT_MAX - l)
  	    len += l;
  	NEXTL(l);
-+    end = ctxt->input->cur;
++	end = ctxt->input->cur;
  	c = xmlCurrentChar(ctxt, &l);
      }
      if (len > maxLength) {

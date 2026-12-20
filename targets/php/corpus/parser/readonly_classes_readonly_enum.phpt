@@ -1,7 +1,0 @@
-<?php
-
-readonly enum Foo
-{
-}
-
-?>

@@ -1,2 +1,5 @@
 openssl_PIONEER="https://github.com/openssl/openssl.git"
 openssl_PIONEER_STABLE_COMMIT="61c876198d6f48f146098c5b50ce110ff2b10e7e"
+openssl_LEGACY_2026="https://github.com/openssl/openssl.git"
+openssl_LEGACY_2026_TAG="openssl-3.6.1"
+openssl_LEGACY_2026_STABLE_COMMIT="61c876198d6f48f146098c5b50ce110ff2b10e7e"

@@ -1,5 +1,5 @@
 diff --git a/liolib.c b/liolib.c
-index 98ff3d0d..e082349a 100644
+index b08397da..49d72eeb 100644
 --- a/liolib.c
 +++ b/liolib.c
 @@ -291,7 +291,13 @@ static int io_popen (lua_State *L) {

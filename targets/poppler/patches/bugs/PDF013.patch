@@ -1,11 +1,11 @@
 diff --git a/poppler/FileSpec.cc b/poppler/FileSpec.cc
-index be262ad4..c43b3185 100644
+index 03d141b2d..5cb4f5c10 100644
 --- a/poppler/FileSpec.cc
 +++ b/poppler/FileSpec.cc
-@@ -139,9 +139,20 @@ FileSpec::FileSpec(const Object *fileSpecA)
+@@ -139,11 +139,23 @@ FileSpec::FileSpec(const Object *fileSpecA)
              }
          }
-
+ 
 +#ifdef MAGMA_ENABLE_FIXES
          obj1 = fileSpec.dictLookup("Desc");
          if (obj1.isString()) {
@@ -19,7 +19,10 @@ index be262ad4..c43b3185 100644
 +    MAGMA_LOG("%MAGMA_BUG%", !fileSpec.isDict());
 +#endif
 +    obj1 = fileSpec.dictLookup("Desc");
-+    if (obj1.isString())
++    if (obj1.isString()) {
 +        desc = obj1.takeString();
++    }
 +#endif
  }
+ 
+ FileSpec::~FileSpec() = default;

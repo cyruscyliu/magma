@@ -1,8 +1,8 @@
 diff --git a/poppler/GfxState.cc b/poppler/GfxState.cc
-index aa7b592d..7c863bb5 100644
+index a658edf2c..6be682f9e 100644
 --- a/poppler/GfxState.cc
 +++ b/poppler/GfxState.cc
-@@ -2665,16 +2665,24 @@ void GfxSeparationColorSpace::getGray(const GfxColor *color, GfxGray *gray) cons
+@@ -2666,16 +2666,24 @@ void GfxSeparationColorSpace::getGray(const GfxColor *color, GfxGray *gray) cons
      GfxColor color2;
      int i;
  
@@ -27,3 +27,63 @@ index aa7b592d..7c863bb5 100644
  }
  
  void GfxSeparationColorSpace::getRGB(const GfxColor *color, GfxRGB *rgb) const
+@@ -2685,11 +2693,17 @@ void GfxSeparationColorSpace::getRGB(const GfxColor *color, GfxRGB *rgb) const
+     GfxColor color2;
+     int i;
+ 
++#ifdef MAGMA_ENABLE_FIXES
+     if (alt->getMode() == csDeviceGray && name->cmp("Black") == 0) {
+         rgb->r = clip01(gfxColorComp1 - color->c[0]);
+         rgb->g = clip01(gfxColorComp1 - color->c[0]);
+         rgb->b = clip01(gfxColorComp1 - color->c[0]);
+     } else {
++#else
++#ifdef MAGMA_ENABLE_CANARIES
++        MAGMA_LOG("%MAGMA_BUG%", MAGMA_AND(alt->getMode() == csDeviceGray, name->cmp("Black") == 0));
++#endif
++#endif
+         x = colToDbl(color->c[0]);
+         func->transform(&x, c);
+         const int altNComps = alt->getNComps();
+@@ -2697,7 +2711,9 @@ void GfxSeparationColorSpace::getRGB(const GfxColor *color, GfxRGB *rgb) const
+             color2.c[i] = dblToCol(c[i]);
+         }
+         alt->getRGB(&color2, rgb);
++#ifdef MAGMA_ENABLE_FIXES
+     }
++#endif
+ }
+ 
+ void GfxSeparationColorSpace::getCMYK(const GfxColor *color, GfxCMYK *cmyk) const
+@@ -2707,6 +2723,7 @@ void GfxSeparationColorSpace::getCMYK(const GfxColor *color, GfxCMYK *cmyk) cons
+     GfxColor color2;
+     int i;
+ 
++#ifdef MAGMA_ENABLE_FIXES
+     if (name->cmp("Black") == 0) {
+         cmyk->c = 0;
+         cmyk->m = 0;
+@@ -2728,13 +2745,23 @@ void GfxSeparationColorSpace::getCMYK(const GfxColor *color, GfxCMYK *cmyk) cons
+         cmyk->y = color->c[0];
+         cmyk->k = 0;
+     } else {
++#else
++#ifdef MAGMA_ENABLE_CANARIES
++        MAGMA_LOG("%MAGMA_BUG%", MAGMA_OR(name->cmp("Black") == 0, \
++                            MAGMA_OR(name->cmp("Cyan") == 0, \
++                            MAGMA_OR(name->cmp("Magenta") == 0, \
++                                     name->cmp("Yellow") == 0))));
++#endif
++#endif
+         x = colToDbl(color->c[0]);
+         func->transform(&x, c);
+         for (i = 0; i < alt->getNComps(); ++i) {
+             color2.c[i] = dblToCol(c[i]);
+         }
+         alt->getCMYK(&color2, cmyk);
++#ifdef MAGMA_ENABLE_FIXES
+     }
++#endif
+ }
+ 
+ void GfxSeparationColorSpace::getDeviceN(const GfxColor *color, GfxColor *deviceN) const

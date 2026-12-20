@@ -1,30 +1,25 @@
-diff --git a/xmlstring.c b/xmlstring.c
-index 5f03e07a..899e96cc 100644
 --- a/xmlstring.c
 +++ b/xmlstring.c
-@@ -465,13 +465,21 @@ xmlStrncat(xmlChar *cur, const xmlChar *add, int len) {
+@@ -432,7 +432,17 @@
          return(xmlStrndup(add, len));
  
      size = xmlStrlen(cur);
+-    if ((size < 0) || (size > INT_MAX - len))
 +#ifdef MAGMA_ENABLE_FIXES
-     if ((size < 0) || (size > INT_MAX - len))
-         return(NULL);
++    if (size < 0)
++        return(NULL);
 +#endif
-     ret = (xmlChar *) xmlRealloc(cur, (size_t) size + len + 1);
-     if (ret == NULL) {
-         xmlFree(cur);
-         return(NULL);
-     }
 +#ifdef MAGMA_ENABLE_CANARIES
-+    // whenever size < 0, the previous reallocation results in allocating a
++    // whenever size < 0, the reallocation below results in allocating a
 +    // buffer of size less than `len` + 1 and then copying `len` + 1
 +    // elements into it, which will cause a heap buffer overflow.
 +    MAGMA_LOG("%MAGMA_BUG%", size < 0);
 +#endif
-     memcpy(&ret[size], add, len);
-     ret[size + len] = 0;
-     return(ret);
-@@ -496,8 +504,10 @@ xmlStrncatNew(const xmlChar *str1, const xmlChar *str2, int len) {
++    if (size > INT_MAX - len)
+         return(NULL);
+     ret = (xmlChar *) xmlRealloc(cur, (size_t) size + len + 1);
+     if (ret == NULL) {
+@@ -461,8 +471,10 @@
  
      if (len < 0) {
          len = xmlStrlen(str2);
@@ -35,21 +30,20 @@ index 5f03e07a..899e96cc 100644
      }
      if (str1 == NULL)
          return(xmlStrndup(str2, len));
-@@ -505,11 +515,17 @@ xmlStrncatNew(const xmlChar *str1, const xmlChar *str2, int len) {
+@@ -470,7 +482,15 @@
          return(xmlStrdup(str1));
  
      size = xmlStrlen(str1);
+-    if ((size < 0) || (size > INT_MAX - len))
 +#ifdef MAGMA_ENABLE_FIXES
-     if ((size < 0) || (size > INT_MAX - len))
-         return(NULL);
++    if (size < 0)
++        return(NULL);
 +#endif
-     ret = (xmlChar *) xmlMalloc((size_t) size + len + 1);
-     if (ret == NULL)
-         return(NULL);
 +#ifdef MAGMA_ENABLE_CANARIES
 +    // ditto ;)
 +    MAGMA_LOG("%MAGMA_BUG%", MAGMA_OR(size < 0, len < 0));
 +#endif
-     memcpy(ret, str1, size);
-     memcpy(&ret[size], str2, len);
-     ret[size + len] = 0;
++    if (size > INT_MAX - len)
+         return(NULL);
+     ret = (xmlChar *) xmlMalloc((size_t) size + len + 1);
+     if (ret == NULL)

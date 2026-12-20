@@ -1,10 +1,10 @@
 diff --git a/ssl/t1_lib.c b/ssl/t1_lib.c
-index 5a7201b7a2..56f9bdbf8b 100644
+index 923cf5b5cd..6ed2362391 100644
 --- a/ssl/t1_lib.c
 +++ b/ssl/t1_lib.c
-@@ -3184,10 +3184,17 @@ SSL_TICKET_STATUS tls_decrypt_ticket(SSL_CONNECTION *s,
+@@ -3192,10 +3192,17 @@ SSL_TICKET_STATUS tls_decrypt_ticket(SSL_CONNECTION *s, const unsigned char *etick,
      }
- 
+
      /* Sanity check ticket length: must exceed keyname + IV + HMAC */
 +#ifdef MAGMA_ENABLE_FIXES
      if (eticklen <= TLSEXT_KEYNAME_LENGTH + ivlen + mlen) {

@@ -13,13 +13,12 @@ if [ ! -d "$TARGET/repo" ]; then
     exit 1
 fi
 
-# An extra target specific step from previously used openssl/fetch.sh
-cp "$TARGET/src/abilist.txt" "$TARGET/repo/abilist.txt"
-
-# build the openssl library
+# build the libpng library
 cd "$TARGET/repo"
 
-CONFIGURE_FLAGS=""
+# no-asm: OpenSSL >= 3.6 ships preprocessed x86_64 .S files (sm3, sm4) which
+# cannot be built with the canary.h "-include" flag.
+CONFIGURE_FLAGS="no-asm"
 if [[ $CFLAGS = *sanitize=memory* ]]; then
   CONFIGURE_FLAGS="no-asm"
 fi

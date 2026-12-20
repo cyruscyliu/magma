@@ -1,8 +1,6 @@
-diff --git a/parser.c b/parser.c
-index ad035f3c..7bbfaa7f 100644
 --- a/parser.c
 +++ b/parser.c
-@@ -8053,8 +8053,18 @@ xmlParseInternalSubset(xmlParserCtxtPtr ctxt) {
+@@ -8043,10 +8043,20 @@
      /*
       * We should be at the end of the DOCTYPE declaration.
       */
@@ -22,3 +20,4 @@ index ad035f3c..7bbfaa7f 100644
 +#endif
      NEXT;
  }
+ 

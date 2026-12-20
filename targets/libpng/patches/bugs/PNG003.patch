@@ -1,8 +1,8 @@
 diff --git a/pngrutil.c b/pngrutil.c
-index d5fa08c..9bca96a 100644
+index d5fa08c..b98d69b 100644
 --- a/pngrutil.c
 +++ b/pngrutil.c
-@@ -1030,8 +1030,17 @@ png_handle_PLTE(png_structrp png_ptr, png_inforp info_ptr, png_uint_32 length)
+@@ -1030,13 +1030,21 @@ png_handle_PLTE(png_structrp png_ptr, png_inforp info_ptr, png_uint_32 length)
        /* The cast is safe because 'length' is less than
         * 3*PNG_MAX_PALETTE_LENGTH
         */
@@ -11,15 +11,19 @@ index d5fa08c..9bca96a 100644
           max_palette_length : (unsigned)length / 3U;
 +#else
 +      const unsigned num = (unsigned)length / 3U;
-+
-+#ifdef MAGMA_ENABLE_CANARIES
-+      MAGMA_LOG("%MAGMA_BUG%", num > max_palette_length);
-+#endif
-+
 +#endif
  
        unsigned i, j;
        png_byte buf[3*PNG_MAX_PALETTE_LENGTH];
+       png_color palette[PNG_MAX_PALETTE_LENGTH];
+ 
++#ifdef MAGMA_ENABLE_CANARIES
++      MAGMA_LOG("%MAGMA_BUG%", num > max_palette_length);
++#endif
++
+       /* Read the chunk into the buffer then read to the end of the chunk. */
+       png_crc_read(png_ptr, buf, num*3U);
+       png_crc_finish_critical(png_ptr, length - 3U*num,
 diff --git a/pngset.c b/pngset.c
 index ec75dbe..baf54e6 100644
 --- a/pngset.c
@@ -36,3 +40,4 @@ index ec75dbe..baf54e6 100644
     {
        if (info_ptr->color_type == PNG_COLOR_TYPE_PALETTE)
           png_error(png_ptr, "Invalid palette length");
+

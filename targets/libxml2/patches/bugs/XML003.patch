@@ -1,0 +1,24 @@
+--- a/parser.c
++++ b/parser.c
+@@ -7636,12 +7636,21 @@
+ 		  "Internal: %%%s; is not a parameter entity\n",
+ 			  name, NULL);
+ 	} else {
++#ifdef MAGMA_ENABLE_FIXES
+ 	    if ((entity->etype == XML_EXTERNAL_PARAMETER_ENTITY) &&
+                 ((ctxt->options & XML_PARSE_NO_XXE) ||
+ 		 (((ctxt->loadsubset & ~XML_SKIP_IDS) == 0) &&
+ 		  (ctxt->replaceEntities == 0) &&
+ 		  (ctxt->validate == 0))))
+ 		return;
++#endif
++#ifdef MAGMA_ENABLE_CANARIES
++    MAGMA_LOG("%MAGMA_BUG%", MAGMA_AND(entity->etype == XML_EXTERNAL_PARAMETER_ENTITY, \
++        MAGMA_OR((ctxt->options & XML_PARSE_NO_XXE) != 0, \
++        MAGMA_AND((ctxt->loadsubset & ~XML_SKIP_IDS) == 0, \
++        MAGMA_AND(ctxt->replaceEntities == 0, \
++        ctxt->validate == 0)))));
++#endif
+ 
+             if (entity->flags & XML_ENT_EXPANDING) {
+                 xmlFatalErr(ctxt, XML_ERR_ENTITY_LOOP, NULL);

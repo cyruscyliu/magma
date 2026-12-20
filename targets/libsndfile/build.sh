@@ -9,12 +9,12 @@ set -e
 ##
 
 if [ ! -d "$TARGET/repo" ]; then
-    echo "fetch_target.sh must be executed first."
+    echo "fetch.sh must be executed first."
     exit 1
 fi
 
 cd "$TARGET/repo"
-autoreconf -f -i
+autoreconf -vif
 ./configure --disable-shared --enable-ossfuzzers
 make -j${MAX_JOBS:-$(nproc)} clean
 make -j${MAX_JOBS:-$(nproc)} ossfuzz/sndfile_fuzzer

@@ -1,6 +1,0 @@
-<?php
-
-#[AllowDynamicProperties]
-trait Test {}
-
-?>

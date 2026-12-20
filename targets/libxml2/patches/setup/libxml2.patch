@@ -1,0 +1,10 @@
+diff --git a/Makefile.am b/Makefile.am
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -17,4 +17,6 @@ DIST_SUBDIRS = include . doc example fuzz python
+ 
+ AM_CPPFLAGS = -I$(builddir)/include -I$(srcdir)/include
++
++AM_CFLAGS += $(XML_COPTS)
+ 
+ check_PROGRAMS = \

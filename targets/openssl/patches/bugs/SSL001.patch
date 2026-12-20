@@ -16,7 +16,7 @@
 +        const unsigned char *n = b + blen - 1;
 +        p += blen - 1;
 +        i = blen;
-+ 
++
 +        /**
 +         * The representation of a negative zero is just all zeros. This routine
 +         * tries to optimize 2's complement by skipping all trailing zeros,
@@ -24,7 +24,7 @@
 +         * negative zero number is all trailing zeros. Thus, the routine will
 +         * underflow trying to skip them.
 +         */
-+ 
++
 +        /* Copy zeros to destination as long as source is zero */
 +        while (!*n) {
 +            *(p--) = 0;

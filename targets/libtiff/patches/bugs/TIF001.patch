@@ -1,5 +1,5 @@
 diff --git a/libtiff/tif_predict.c b/libtiff/tif_predict.c
-index 386b5fe8..23b3be07 100644
+index b775663..98d7c6b 100644
 --- a/libtiff/tif_predict.c
 +++ b/libtiff/tif_predict.c
 @@ -353,11 +353,16 @@ static int horAcc8(TIFF *tif, uint8_t *cp0, tmsize_t cc)
@@ -14,15 +14,15 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc%stride)!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc % stride) != 0);
 +#endif
 
      if (cc > stride)
      {
-@@ -414,11 +419,16 @@ static int horAcc16(TIFF *tif, uint8_t *cp0, tmsize_t cc)
+@@ -439,11 +444,16 @@ static int horAcc16(TIFF *tif, uint8_t *cp0, tmsize_t cc)
      uint16_t *wp = (uint16_t *)cp0;
      tmsize_t wc = cc / 2;
- 
+
 +#ifdef MAGMA_ENABLE_FIXES
      if ((cc % (2 * stride)) != 0)
      {
@@ -31,15 +31,15 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc%(2*stride))!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc % (2 * stride)) != 0);
 +#endif
- 
+
      if (wc > stride)
      {
-@@ -451,11 +461,16 @@ static int horAcc32(TIFF *tif, uint8_t *cp0, tmsize_t cc)
+@@ -476,11 +486,16 @@ static int horAcc32(TIFF *tif, uint8_t *cp0, tmsize_t cc)
      uint32_t *wp = (uint32_t *)cp0;
      tmsize_t wc = cc / 4;
- 
+
 +#ifdef MAGMA_ENABLE_FIXES
      if ((cc % (4 * stride)) != 0)
      {
@@ -48,15 +48,15 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc%(4*stride))!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc % (4 * stride)) != 0);
 +#endif
- 
+
      if (wc > stride)
      {
-@@ -515,11 +530,16 @@ static int fpAcc(TIFF *tif, uint8_t *cp0, tmsize_t cc)
-     uint8_t *cp = (uint8_t *)cp0;
+@@ -540,11 +555,16 @@ static int fpAcc(TIFF *tif, uint8_t *cp0, tmsize_t cc)
+     uint8_t *cp = cp0;
      uint8_t *tmp;
- 
+
 +#ifdef MAGMA_ENABLE_FIXES
      if (cc % (bps * stride) != 0)
      {
@@ -65,12 +65,12 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc%(bps*stride))!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc % (bps * stride)) != 0);
 +#endif
- 
+
      tmp = (uint8_t *)_TIFFmallocExt(tif, cc);
      if (!tmp)
-@@ -590,12 +610,17 @@ static int PredictorDecodeTile(TIFF *tif, uint8_t *op0, tmsize_t occ0,
+@@ -683,12 +703,17 @@ static int PredictorDecodeTile(TIFF *tif, uint8_t *op0, tmsize_t occ0,
      {
          tmsize_t rowsize = sp->rowsize;
          assert(rowsize > 0);
@@ -83,15 +83,15 @@ index 386b5fe8..23b3be07 100644
          }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+        MAGMA_LOG("%MAGMA_BUG%", (occ0%rowsize)!=0);
++        MAGMA_LOG("%MAGMA_BUG%", (occ0 % rowsize) != 0);
 +#endif
          assert(sp->decodepfunc != NULL);
          while (occ0 > 0)
          {
-@@ -617,11 +642,16 @@ static int horDiff8(TIFF *tif, uint8_t *cp0, tmsize_t cc)
+@@ -710,11 +735,16 @@ static int horDiff8(TIFF *tif, uint8_t *cp0, tmsize_t cc)
      tmsize_t stride = sp->stride;
      unsigned char *cp = (unsigned char *)cp0;
- 
+
 +#ifdef MAGMA_ENABLE_FIXES
      if ((cc % stride) != 0)
      {
@@ -100,15 +100,15 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc%stride)!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc % stride) != 0);
 +#endif
- 
+
      if (cc > stride)
      {
-@@ -696,11 +726,16 @@ static int horDiff16(TIFF *tif, uint8_t *cp0, tmsize_t cc)
+@@ -789,11 +819,16 @@ static int horDiff16(TIFF *tif, uint8_t *cp0, tmsize_t cc)
      uint16_t *wp = (uint16_t *)cp0;
      tmsize_t wc = cc / 2;
- 
+
 +#ifdef MAGMA_ENABLE_FIXES
      if ((cc % (2 * stride)) != 0)
      {
@@ -117,15 +117,15 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc%(2*stride))!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc % (2 * stride)) != 0);
 +#endif
- 
+
      if (wc > stride)
      {
-@@ -738,11 +773,16 @@ static int horDiff32(TIFF *tif, uint8_t *cp0, tmsize_t cc)
+@@ -831,11 +866,16 @@ static int horDiff32(TIFF *tif, uint8_t *cp0, tmsize_t cc)
      uint32_t *wp = (uint32_t *)cp0;
      tmsize_t wc = cc / 4;
- 
+
 +#ifdef MAGMA_ENABLE_FIXES
      if ((cc % (4 * stride)) != 0)
      {
@@ -134,15 +134,15 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc%(4*stride))!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc % (4 * stride)) != 0);
 +#endif
- 
+
      if (wc > stride)
      {
-@@ -821,11 +861,16 @@ static int fpDiff(TIFF *tif, uint8_t *cp0, tmsize_t cc)
+@@ -914,11 +954,16 @@ static int fpDiff(TIFF *tif, uint8_t *cp0, tmsize_t cc)
      uint8_t *cp = (uint8_t *)cp0;
      uint8_t *tmp;
- 
+
 +#ifdef MAGMA_ENABLE_FIXES
      if ((cc % (bps * stride)) != 0)
      {
@@ -151,16 +151,15 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc%(bps*stride))!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc % (bps * stride)) != 0);
 +#endif
- 
+
      tmp = (uint8_t *)_TIFFmallocExt(tif, cc);
      if (!tmp)
-@@ -900,12 +945,19 @@ static int PredictorEncodeTile(TIFF *tif, uint8_t *bp0, tmsize_t cc0,
- 
+@@ -1015,12 +1060,17 @@ static int PredictorEncodeTile(TIFF *tif, uint8_t *bp0, tmsize_t cc0,
+
      rowsize = sp->rowsize;
      assert(rowsize > 0);
-+
 +#ifdef MAGMA_ENABLE_FIXES
      if ((cc0 % rowsize) != 0)
      {
@@ -170,9 +169,8 @@ index 386b5fe8..23b3be07 100644
      }
 +#endif
 +#ifdef MAGMA_ENABLE_CANARIES
-+    MAGMA_LOG("%MAGMA_BUG%", (cc0%rowsize)!=0);
++    MAGMA_LOG("%MAGMA_BUG%", (cc0 % rowsize) != 0);
 +#endif
-+
      while (cc > 0)
      {
          (*sp->encodepfunc)(tif, bp, rowsize);

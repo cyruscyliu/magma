@@ -1,6 +1,0 @@
-<?php
-#[Attribute(...)]
-class Foo {
-
-}
-?>
