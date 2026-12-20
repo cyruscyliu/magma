@@ -3,13 +3,14 @@ set -e
 
 apt-get update && \
     apt-get install -y make build-essential cmake git wget \
-    python3 python3-pip python3-ipdb python3-pandas cython3
+    python3 python3-pip cython3
 
+apt-get install -y apt-utils apt-transport-https ca-certificates gnupg
+
+# LLVM 11 (bionic repo) is not installable on Ubuntu noble; use noble's LLVM 14
 apt-get update && \
-    apt-get install -y clang-14 clangd-14 clang-tools-14 libc++1-14t64 libc++-14-dev \
-      libc++abi1-14t64 libc++abi-14-dev libclang1-14t64 libclang-14-dev libclang-common-14-dev \
-      libclang-cpp14t64 liblld-14 liblld-14-dev liblldb-14 libllvm14t64 libomp-14-dev \
-      lld-14 lldb-14 llvm-14 llvm-14-dev llvm-14-runtime llvm-14-tools
+    apt-get install -y clang-14 llvm-14 llvm-14-dev llvm-14-tools libc++-14-dev \
+      libc++abi-14-dev libclang-14-dev lld-14
 
 update-alternatives \
   --install /usr/lib/llvm              llvm             /usr/lib/llvm-14  20 \
@@ -40,5 +41,6 @@ update-alternatives \
   --slave   /usr/bin/clang++               clang++                /usr/bin/clang++-14 \
   --slave   /usr/bin/clang-cpp             clang-cpp              /usr/bin/clang-cpp-14
 
-GO_ARCH="$(dpkg --print-architecture)"
-wget -qO- "https://go.dev/dl/go1.19.2.linux-${GO_ARCH}.tar.gz" | tar -C /usr/local -xz
+wget -qO- https://go.dev/dl/go1.19.2.linux-amd64.tar.gz | tar -C /usr/local -xz
+
+pip3 install --break-system-packages networkit ipdb pandas

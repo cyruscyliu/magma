@@ -11,6 +11,8 @@ set -e
 ##
 
 export LIBS="$LIBS -lstdc++"
+export CC="clang"
+export CXX="clang++"
 
 # Build eclipser target
 (

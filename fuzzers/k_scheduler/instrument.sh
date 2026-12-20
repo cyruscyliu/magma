@@ -18,6 +18,11 @@ ORIG_LIBS=$LIBS
 export PATH="/usr/local/go/bin:$PATH"
 export GOPATH="$FUZZER/repo/go"
 export PATH="$GOPATH/bin:$PATH"
+
+# Default compilers (gllvm wrappers); each build step below re-exports these
+# together with its own flags.
+export LLVM_CC_NAME="clang"
+export LLVM_CXX_NAME="clang++"
 export CC="gclang"
 export CXX="gclang++"
 

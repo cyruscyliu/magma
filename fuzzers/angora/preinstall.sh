@@ -3,7 +3,7 @@ set -e
 
 apt-get update && \
     apt-get install -y make build-essential git golang-go \
-    python-pip python-dev wget zlib1g-dev
+    python3-pip python3-dev python-is-python3 wget zlib1g-dev
 
 # Installl CMake from Kitware apt repository
 wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/null | \
@@ -15,10 +15,9 @@ apt-get update && \
     apt-get install -y cmake
 
 # Install Python packages
-pip install --upgrade pip==9.0.3
-pip install wllvm
+pip install --break-system-packages wllvm
 
 # Install gllvm
 export GOPATH="/opt/go"
 mkdir -p $GOPATH
-go get github.com/SRI-CSL/gllvm/cmd/...
+go install github.com/SRI-CSL/gllvm/cmd/...@latest

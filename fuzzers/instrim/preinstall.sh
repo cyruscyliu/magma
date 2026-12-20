@@ -2,7 +2,7 @@
 set -e
 
 apt-get update && \
-    apt-get install -y make build-essential clang-14 cmake git llvm-14 llvm-14-dev llvm-14-tools wget
+    apt-get install -y make build-essential clang-14 llvm-14-dev cmake git wget
 
 update-alternatives \
   --install /usr/lib/llvm              llvm             /usr/lib/llvm-14  20 \

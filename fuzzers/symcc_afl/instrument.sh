@@ -12,6 +12,10 @@ set -e
 
 export LIBS="$LIBS -l:afl_driver.o -lstdc++"
 
+# Default compilers (AFL); the SymCC subshell below overrides these.
+export CC="$FUZZER/afl/afl-clang-fast"
+export CXX="$FUZZER/afl/afl-clang-fast++"
+
 (
     export CC="$FUZZER/afl/afl-clang-fast"
     export CXX="$FUZZER/afl/afl-clang-fast++"

@@ -8,9 +8,12 @@ set -e
 
 # We need the version of LLVM which has the LLVMFuzzerRunDriver exposed
 cd "$FUZZER/repo/compiler-rt/lib/fuzzer"
+pids=()
 for f in *.cpp; do
-	clang++ -stdlib=libc++ -fPIC -O2 -std=c++20 $f -c &
-done && wait
+	clang++ -stdlib=libstdc++ -fPIC -O2 -std=c++17 $f -c &
+	pids+=($!)
+done
+for p in "${pids[@]}"; do wait "$p"; done
 ar r "$OUT/libFuzzer.a" *.o
 
-clang++ $CXXFLAGS -std=c++20 -c "$FUZZER/src/driver.cpp" -fPIC -o "$OUT/driver.o"
+clang++ $CXXFLAGS -std=c++11 -c "$FUZZER/src/driver.cpp" -fPIC -o "$OUT/driver.o"
