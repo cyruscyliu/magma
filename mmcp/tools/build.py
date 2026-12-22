@@ -2,11 +2,20 @@
 
 import asyncio
 import json
+import os
 
 from mcp.server.fastmcp import FastMCP
 
 from ..core import docker_utils, paths
 from ..core.task_manager import TaskType, task_manager
+
+
+def _build_image_name(env: dict[str, str]) -> str:
+    image_name = f"{env['IMAGE_PREFIX']}/{env['FUZZER']}/{env['TARGET']}"
+    version = env["TARGET_VERSION"]
+    if version and version != "PIONEER":
+        return f"{image_name}:{version}"
+    return image_name
 
 
 def _make_build_env(
@@ -23,6 +32,7 @@ def _make_build_env(
         "FUZZER": fuzzer,
         "TARGET": target,
         "TARGET_VERSION": target_version,
+        "IMAGE_PREFIX": os.environ.get("IMAGE_PREFIX") or "magma",
         "CANARY_MODE": str(canary_mode),
         "MAGMA": str(paths.MAGMA_ROOT),
     }
@@ -65,7 +75,7 @@ def register(mcp: FastMCP):
             return json.dumps({"error": f"Invalid canary_mode: {canary_mode}. Must be 1, 2, or 3."})
 
         env = _make_build_env(fuzzer, target, target_version, canary_mode, isan, harden, source_coverage)
-        image_name = f"magma/{fuzzer}/{target}"
+        image_name = _build_image_name(env)
         record = await task_manager.spawn(
             task_type=TaskType.BUILD,
             description=f"build {image_name}",
@@ -92,10 +102,8 @@ def register(mcp: FastMCP):
     ) -> str:
         """Run a reduced-context build-check for fast target verification.
 
-        This is intended for ByteFuse task2 "update targets" verification loops.
-        It uses tools/captain/build_check.py which constructs a minimal
-        Docker build context (skipping corpus/PoCs) and builds via
-        docker/Dockerfile.build, then runs the appropriate entrypoint.
+        Requires a locally built runner image. Build the default image with
+        `cd docker && bash build-check.sh` from the repository root.
         """
         if fuzzer not in paths.list_fuzzer_names():
             return json.dumps({"error": f"Unknown fuzzer: {fuzzer}"})
@@ -105,7 +113,8 @@ def register(mcp: FastMCP):
             return json.dumps({"error": f"Invalid canary_mode: {canary_mode}. Must be 1, 2, or 3."})
 
         env = _make_build_env(fuzzer, target, target_version, canary_mode, isan, harden, source_coverage)
-        image_name = "magma/build-check:latest"
+        image_name = os.environ.get("IMG_NAME") or os.environ.get("IMAGE") or "magma/build-check:latest"
+        env["IMG_NAME"] = image_name
         record = await task_manager.spawn(
             task_type=TaskType.BUILD,
             description=f"build-check {image_name}",
@@ -175,7 +184,7 @@ def register(mcp: FastMCP):
         async def spawn_build(fuzzer: str, target: str) -> dict:
             async with sem:
                 env = _make_build_env(fuzzer, target, target_version, canary_mode, isan, harden, source_coverage)
-                image_name = f"magma/{fuzzer}/{target}"
+                image_name = _build_image_name(env)
                 record = await task_manager.spawn(
                     task_type=TaskType.BUILD,
                     description=f"build {image_name}",

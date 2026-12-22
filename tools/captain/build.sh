@@ -11,6 +11,7 @@
 #       unset)
 # + env TARGET_VERSION: version in targets/<t>/releases to build (e.g. PIONEER);
 #       unset builds the commit in the target's fetch.sh (default: unset)
+#       non-default versions are appended as an image tag
 ##
 
 if [ -z $FUZZER ] || [ -z $TARGET ]; then
@@ -18,6 +19,9 @@ if [ -z $FUZZER ] || [ -z $TARGET ]; then
     exit 1
 fi
 IMG_NAME="${IMAGE_PREFIX:-magma}/$FUZZER/$TARGET"
+if [[ -n ${TARGET_VERSION:-} && $TARGET_VERSION != PIONEER ]]; then
+    IMG_NAME="$IMG_NAME:$TARGET_VERSION"
+fi
 MAGMA=${MAGMA:-"$(cd "$(dirname "${BASH_SOURCE[0]}")/../../" >/dev/null 2>&1 \
     && pwd)"}
 source "$MAGMA/tools/captain/common.sh"

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import subprocess
 from datetime import datetime
+from hashlib import sha256
 from pathlib import Path
 
 
@@ -27,8 +28,7 @@ def run(cmd: list[str], cwd: Path | None = None) -> str:
 
 def ensure_repo_cache(repo_url: str, cache_root: Path) -> Path:
     cache_root.mkdir(parents=True, exist_ok=True)
-    repo_name = repo_url.rstrip("/").split("/")[-1].replace(".git", "")
-    repo_path = cache_root / repo_name
+    repo_path = cache_root / sha256(repo_url.encode()).hexdigest()
     if not repo_path.exists():
         run(["git", "clone", "--quiet", "--filter=blob:none", repo_url, str(repo_path)])
     else:

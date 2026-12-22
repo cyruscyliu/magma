@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Run the Magma build-check runner image (assumes the image is already built).
+Run a locally built Magma build-check image. From the repository root, build
+the default image with `cd docker && bash build-check.sh`.
 
 This script intentionally uses a single, stable image tag (default:
 `magma/build-check:latest`) and selects behavior via `docker run --entrypoint`:
@@ -45,9 +46,16 @@ def _default_magma_root() -> Path:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(add_help=True)
+    ap = argparse.ArgumentParser(
+        description="Run a locally built build-check image. From the repository root, "
+        "build the default image with: cd docker && bash build-check.sh"
+    )
     ap.add_argument("--mode", choices=["target", "fuzzer"], default=os.environ.get("MODE", ""))
-    ap.add_argument("--image", default=os.environ.get("IMG_NAME") or os.environ.get("IMAGE") or DEFAULT_IMAGE)
+    ap.add_argument(
+        "--image",
+        default=os.environ.get("IMG_NAME") or os.environ.get("IMAGE") or DEFAULT_IMAGE,
+        help=f"Local runner image (default: {DEFAULT_IMAGE}, overridden by IMG_NAME or IMAGE)",
+    )
     ap.add_argument("--magma", default=os.environ.get("MAGMA", ""), help="Path to magma/ directory")
 
     ap.add_argument("--target", default=os.environ.get("TARGET", ""))
